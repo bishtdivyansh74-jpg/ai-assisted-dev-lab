@@ -8,6 +8,7 @@ SECTION_COLUMN = "Section"
 SLEEP_COLUMN = "Hours of sleep last night"
 FOOD_COLUMN = "Biryani, dosa or pizza, if you could only eat one forever?"
 LANGUAGE_COLUMN = "Favourite programming language"
+IPL_TEAM_COLUMN = "Favourite IPL team"
 
 
 def most_common_answers(answers):
@@ -20,12 +21,30 @@ def most_common_answers(answers):
     return ", ".join(f"{answer} ({highest_count})" for answer in winners)
 
 
+def least_common_answers(answers):
+    counts = Counter(answer.strip() for answer in answers if answer.strip())
+    if not counts:
+        return "No responses"
+
+    lowest_count = min(counts.values())
+    least_favorites = sorted(
+        answer for answer, count in counts.items() if count == lowest_count
+    )
+    return ", ".join(f"{answer} ({lowest_count})" for answer in least_favorites)
+
+
 def analyze_survey(csv_path):
     sections = {}
 
     with csv_path.open(encoding="utf-8-sig", newline="") as survey_file:
         reader = csv.DictReader(survey_file)
-        required_columns = {SECTION_COLUMN, SLEEP_COLUMN, FOOD_COLUMN, LANGUAGE_COLUMN}
+        required_columns = {
+            SECTION_COLUMN,
+            SLEEP_COLUMN,
+            FOOD_COLUMN,
+            LANGUAGE_COLUMN,
+            IPL_TEAM_COLUMN,
+        }
         missing_columns = required_columns.difference(reader.fieldnames or [])
         if missing_columns:
             missing = ", ".join(sorted(missing_columns))
@@ -35,10 +54,11 @@ def analyze_survey(csv_path):
             section = row[SECTION_COLUMN].strip() or "(unspecified)"
             data = sections.setdefault(
                 section,
-                {"languages": [], "foods": [], "sleep_hours": []},
+                {"languages": [], "foods": [], "ipl_teams": [], "sleep_hours": []},
             )
             data["languages"].append(row[LANGUAGE_COLUMN])
             data["foods"].append(row[FOOD_COLUMN])
+            data["ipl_teams"].append(row[IPL_TEAM_COLUMN])
 
             sleep = row[SLEEP_COLUMN].strip()
             if sleep:
@@ -71,6 +91,7 @@ def analyze_survey(csv_path):
         print(f"  Favorite programming language: {most_common_answers(data['languages'])}")
         print(f"  Average sleep: {average_sleep}")
         print(f"  Favorite food: {most_common_answers(data['foods'])}")
+        print(f"  Least favorite IPL team: {least_common_answers(data['ipl_teams'])}")
 
 
 def main():
